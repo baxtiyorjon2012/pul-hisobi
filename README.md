@@ -6,13 +6,25 @@ Ikki kishi o‘rtasidagi pul berish/olish hisobi. **Berdi / oldi**, **foyda-zion
 Texnologiya: HTML + CSS + JavaScript. Ma’lumotlar umumiy bulutda saqlanadi
 (`jsonstorage.com`), Supabase yoki API kaliti kerak emas.
 
+## Hamma uchun ochiq havola
+
+**https://htmlpreview.github.io/?https://github.com/baxtiyorjon2012/pul-hisobi/blob/main/dist/index.html**
+
+Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS, Chart.js va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havolani istalgan kishiga yuborish mumkin; parol `odii199202`.
+
+Agar o‘zingizning doimiy domeningizga joylashtirmoqchi bo‘lsangiz, `dist/index.html` faylini Netlify’ga yangi deploy sifatida yuklang (yoki mavjud `hisobkitobuchun` saytiga qayta yuklang).
+
 ## Ishga tushirish
 
-1. Fayllarni istalgan statik hostingga yuklang (Netlify, Vercel, GitHub Pages va h.k.).
-2. Ikkala kishi saytga kirib, **bir xil parol** (`odii199202`) bilan kiradi.
+1. Havolani oching yoki `dist/index.html` ni istalgan statik hostingga yuklang.
+2. Saytga **bir xil parol** (`odii199202`) bilan kiring.
 3. Yozuv qo‘shganda **“Kim qo‘ydi”** maydonida o‘zingizni yoki qarimdoshni tanlang.
 
-Havola: https://hisobkitobuchun.netlify.app
+Manba fayllarni o‘zgartirgandan keyin bitta faylli versiyani qayta yig‘ish uchun:
+
+```powershell
+.\build.ps1
+```
 
 ## Ma’lumotlar qayerda?
 
@@ -35,9 +47,11 @@ ishlatiladi; uni o‘zgartirmang.
 
 | Fayl | Vazifasi |
 |---|---|
-| `index.html` | Sahifa tuzilmasi |
-| `style.css` | Dizayn (mobilga mos) |
-| `app.js` | Kirish, saqlash, hisoblash, jadval, grafiklar |
+| `index.html` | Sahifa tuzilmasi (manba) |
+| `style.css` | Dizayn (mobilga mos, manba) |
+| `app.js` | Kirish, saqlash, hisoblash, jadval, grafiklar (manba) |
 | `config.js` | Ombor manzili, kaliti va parol |
+| `dist/index.html` | Hamma uchun ochiq, bitta faylli tayyor versiya |
+| `build.ps1` | `dist/index.html` ni qayta yig‘adi |
 
 `supabase_setup.sql` eski versiyadan qolgan — bu versiyada kerak emas.
