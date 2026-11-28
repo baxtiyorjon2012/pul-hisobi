@@ -21,6 +21,7 @@
   var monthlyChart = null;
   var categoryChart = null;
   var toastTimer = null;
+  var welcomeTimer = null;
   var filters = { from: '', to: '', kind: 'all', category: 'all', q: '' };
 
   /* ------------------ yordamchilar ------------------ */
@@ -64,6 +65,17 @@
 
   function setLoading(on) {
     $('loading').classList.toggle('hidden', !on);
+  }
+
+  /* Kirishdan keyin 5 soniya kutish banneri */
+  function showWelcome() {
+    var banner = document.querySelector('.welcome-banner');
+    if (!banner) return;
+    clearTimeout(welcomeTimer);
+    banner.classList.remove('welcome-done');
+    welcomeTimer = setTimeout(function () {
+      banner.classList.add('welcome-done');
+    }, 5000);
   }
 
   /* Har bir yozuv umumiy hisob nuqtai nazaridan: berdi = −, oldi = + */
@@ -212,6 +224,7 @@
 
   function logout() {
     sessionStorage.removeItem(SESSION_KEY);
+    clearTimeout(welcomeTimer);
     currentUser = null;
     transactions = [];
     destroyCharts();
@@ -225,6 +238,7 @@
     $('authView').classList.add('hidden');
     $('appView').classList.remove('hidden');
     $('userChip').textContent = 'Umumiy hisob';
+    showWelcome();
     resetForm();
     loadData();
   }
