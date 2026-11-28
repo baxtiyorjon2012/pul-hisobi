@@ -8,16 +8,16 @@ Texnologiya: HTML + CSS + JavaScript. Ma’lumotlar umumiy bulutda saqlanadi
 
 ## Hamma uchun ochiq havola
 
-**https://htmlpreview.github.io/?https://github.com/baxtiyorjon2012/pul-hisobi/blob/ef60c36/dist/index.html**
+**https://htmlpreview.github.io/?https://github.com/baxtiyorjon2012/pul-hisobi/blob/447c0ba/dist/index.html**
 
-Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS, Chart.js va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havola muayyan commitga (`ef60c36`) bog‘langan, shuning uchun o‘zgarmaydi. Uni istalgan kishiga yuborish mumkin; parol `odii199202`.
+Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS, Chart.js va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havola muayyan commitga (`447c0ba`) bog‘langan, shuning uchun o‘zgarmaydi. Uni istalgan kishiga yuborish mumkin; parol `199202`.
 
 Agar o‘zingizning doimiy domeningizga joylashtirmoqchi bo‘lsangiz, `dist/index.html` faylini Netlify’ga yangi deploy sifatida yuklang (yoki mavjud `hisobkitobuchun` saytiga qayta yuklang).
 
 ## Ishga tushirish
 
 1. Havolani oching yoki `dist/index.html` ni istalgan statik hostingga yuklang.
-2. Saytga **bir xil parol** (`odii199202`) bilan kiring.
+2. Saytga **bir xil parol** (`199202`) bilan kiring.
 3. Yozuv qo‘shganda **“Kim qo‘ydi”** maydonida o‘zingizni yoki qarimdoshni tanlang.
 
 Manba fayllarni o‘zgartirgandan keyin bitta faylli versiyani qayta yig‘ish uchun:
