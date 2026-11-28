@@ -22,6 +22,7 @@
   var categoryChart = null;
   var toastTimer = null;
   var welcomeTimer = null;
+  var fx = { ctx: null, particles: [], raf: 0, timer: 0, lastBurst: 0, running: false };
   var filters = { from: '', to: '', kind: 'all', category: 'all', q: '' };
 
   /* ------------------ yordamchilar ------------------ */
@@ -67,14 +68,96 @@
     $('loading').classList.toggle('hidden', !on);
   }
 
-  /* Kirishdan keyin 5 soniya kutish banneri */
+  /* Kirishdan keyin 5 soniya kutish banneri + salyud */
+  function sizeFireworks() {
+    var canvas = $('fireworksCanvas');
+    if (!canvas) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    fx.ctx = canvas.getContext('2d');
+    if (fx.ctx) fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function fireworkBurst(x, y) {
+    var colors = ['#ff3d81', '#ff8a00', '#ffe600', '#22c55e', '#06b6d4', '#7c3aed', '#ffffff'];
+    var base = colors[Math.floor(Math.random() * colors.length)];
+    for (var i = 0; i < 36; i++) {
+      var angle = Math.random() * Math.PI * 2;
+      var speed = 1 + Math.random() * 4;
+      fx.particles.push({
+        x: x, y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.012,
+        size: 1.5 + Math.random() * 2.5,
+        color: Math.random() < 0.25 ? colors[Math.floor(Math.random() * colors.length)] : base
+      });
+    }
+  }
+
+  function animateFireworks(time) {
+    if (!fx.running || !fx.ctx) return;
+    var ctx = fx.ctx;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    if (time - fx.lastBurst > 320) {
+      fx.lastBurst = time;
+      fireworkBurst(
+        60 + Math.random() * (window.innerWidth - 120),
+        40 + Math.random() * (window.innerHeight * 0.45)
+      );
+    }
+
+    fx.particles = fx.particles.filter(function (p) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.vx *= 0.99;
+      p.life -= p.decay;
+      if (p.life <= 0) return false;
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    });
+    ctx.globalAlpha = 1;
+    fx.raf = requestAnimationFrame(animateFireworks);
+  }
+
+  function startFireworks() {
+    if (!$('fireworksCanvas')) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    sizeFireworks();
+    fx.particles = [];
+    fx.running = true;
+    fx.lastBurst = 0;
+    fireworkBurst(window.innerWidth / 2, Math.min(140, window.innerHeight * 0.25));
+    fx.raf = requestAnimationFrame(animateFireworks);
+  }
+
+  function stopFireworks() {
+    fx.running = false;
+    if (fx.raf) cancelAnimationFrame(fx.raf);
+    fx.raf = 0;
+    fx.particles = [];
+    if (fx.ctx) fx.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
   function showWelcome() {
     var banner = document.querySelector('.welcome-banner');
     if (!banner) return;
     clearTimeout(welcomeTimer);
     banner.classList.remove('welcome-done');
+    startFireworks();
     welcomeTimer = setTimeout(function () {
       banner.classList.add('welcome-done');
+      stopFireworks();
     }, 5000);
   }
 
@@ -177,6 +260,7 @@
       $(id).addEventListener('change', readFilters);
     });
     $('filterSearch').addEventListener('input', readFilters);
+    window.addEventListener('resize', function () { if (fx.running) sizeFireworks(); });
 
     $('txBody').addEventListener('click', function (event) {
       var btn = event.target.closest('button[data-action]');
@@ -225,6 +309,7 @@
   function logout() {
     sessionStorage.removeItem(SESSION_KEY);
     clearTimeout(welcomeTimer);
+    stopFireworks();
     currentUser = null;
     transactions = [];
     destroyCharts();
