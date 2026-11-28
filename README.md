@@ -8,9 +8,9 @@ Texnologiya: HTML + CSS + JavaScript. Ma’lumotlar umumiy bulutda saqlanadi
 
 ## Hamma uchun ochiq havola
 
-**https://htmlpreview.github.io/?https://github.com/baxtiyorjon2012/pul-hisobi/blob/main/dist/index.html**
+**https://htmlpreview.github.io/?https://github.com/baxtiyorjon2012/pul-hisobi/blob/ef60c36/dist/index.html**
 
-Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS, Chart.js va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havolani istalgan kishiga yuborish mumkin; parol `odii199202`.
+Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS, Chart.js va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havola muayyan commitga (`ef60c36`) bog‘langan, shuning uchun o‘zgarmaydi. Uni istalgan kishiga yuborish mumkin; parol `odii199202`.
 
 Agar o‘zingizning doimiy domeningizga joylashtirmoqchi bo‘lsangiz, `dist/index.html` faylini Netlify’ga yangi deploy sifatida yuklang (yoki mavjud `hisobkitobuchun` saytiga qayta yuklang).
 
