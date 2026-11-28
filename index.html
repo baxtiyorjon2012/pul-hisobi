@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Ikki kishi o'rtasidagi pul berish/olish hisobi, foyda-ziyon va hisobot" />
+  <title>Pul hisobi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="loading" class="loading hidden">
+    <div class="spinner" aria-hidden="true"></div>
+    <span>Yuklanmoqda…</span>
+  </div>
+
+  <!-- ===================== KIRISH ===================== -->
+  <section id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="logo" aria-hidden="true">P</div>
+      <h1>Pul hisobi</h1>
+      <p class="subtitle">Ikki o‘rtadagi pul berish va olishlarni kuzating. Foyda, ziyon, qarzdorlik va hisobot — hammasi bir joyda.</p>
+
+      <form id="loginForm">
+        <label class="field">
+          <span>Email</span>
+          <input id="loginEmail" type="email" autocomplete="username" placeholder="siz@misol.uz" required />
+        </label>
+        <label class="field">
+          <span>Parol</span>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        </label>
+        <p id="authError" class="error" role="alert"></p>
+        <button id="loginBtn" type="submit" class="btn primary block">Kirish</button>
+      </form>
+
+      <p class="hint">Faqat Supabase’da yaratilgan ikki akkaunt kira oladi. Ro‘yxatdan o‘tish bu sahifada emas.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ASOVIY ILOVA ===================== -->
+  <div id="appView" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo small" aria-hidden="true">P</div>
+        <div>
+          <h1>Pul hisobi</h1>
+          <p>Berdi · oldi · foyda/ziyon · hisobot</p>
+        </div>
+      </div>
+      <div class="user-area">
+        <span id="userChip" class="chip"></span>
+        <button id="logoutBtn" class="btn ghost" type="button">Chiqish</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Yozuv qo'shish -->
+      <section class="card" id="formCard">
+        <div class="card-head">
+          <div>
+            <h2 id="formTitle">Yangi yozuv qo‘shish</h2>
+            <p class="muted">Pullarni kim bergan va kim olganini belgilang.</p>
+          </div>
+          <button id="cancelEditBtn" type="button" class="btn ghost hidden">Tahrirlashni bekor qilish</button>
+        </div>
+
+        <form id="txForm" class="form-grid">
+          <label class="field">
+            <span>Summa (so‘m)</span>
+            <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="100000" required />
+          </label>
+          <label class="field">
+            <span>Sana</span>
+            <input id="txDate" type="date" required />
+          </label>
+          <label class="field">
+            <span>Tur</span>
+            <select id="kind" required>
+              <option value="given">Men berdim</option>
+              <option value="received">Men oldim</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Kategoriya</span>
+            <select id="category"></select>
+          </label>
+          <label class="field span-2">
+            <span>Izoh</span>
+            <input id="note" type="text" maxlength="200" placeholder="Masalan: choy uchun, ijara, qarz…" />
+          </label>
+          <div class="form-actions span-2">
+            <button id="submitBtn" class="btn primary" type="submit">Qo‘shish</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Xulosa kartalari -->
+      <section class="stats" aria-label="Xulosa">
+        <div class="stat">
+          <span class="stat-label">Jami berilgan</span>
+          <strong id="statGiven" class="stat-value">0 so‘m</strong>
+          <span class="stat-foot">Siz bergan pullar</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Jami olingan</span>
+          <strong id="statReceived" class="stat-value">0 so‘m</strong>
+          <span class="stat-foot">Siz olgan pullar</span>
+        </div>
+        <div class="stat accent">
+          <span class="stat-label">Sof natija</span>
+          <strong id="statNet" class="stat-value">0 so‘m</strong>
+          <span id="statNetLabel" class="stat-foot">Foyda / ziyon</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">O‘zaro hisob</span>
+          <strong id="statDebt" class="stat-value small-text">Hisob teng</strong>
+          <span id="statDebtNote" class="stat-foot">Kim kimga qarzdor</span>
+        </div>
+      </section>
+
+      <!-- Hisobot -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Hisobot</h2>
+            <p class="muted" id="reportPeriod">Barcha yozuvlar</p>
+          </div>
+        </div>
+
+        <div id="chartsEmpty" class="empty hidden">Hisobot ko‘rsatish uchun yozuv qo‘shing.</div>
+        <div id="charts" class="charts">
+          <div class="chart-box">
+            <h3>Oylar bo‘yicha kirim / chiqim</h3>
+            <div class="canvas-wrap"><canvas id="monthlyChart"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <h3>Chiqimlar kategoriyasi</h3>
+            <div class="canvas-wrap"><canvas id="categoryChart"></canvas></div>
+          </div>
+        </div>
+
+        <h3 class="section-title">Oylik xulosa</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Oy</th>
+                <th class="right">Kirim</th>
+                <th class="right">Chiqim</th>
+                <th class="right">Sof</th>
+                <th>Holat</th>
+              </tr>
+            </thead>
+            <tbody id="summaryBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Yozuvlar -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Yozuvlar</h2>
+            <p class="muted" id="recordCount">0 ta yozuv</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label class="field">
+            <span>Boshlanish sanasi</span>
+            <input id="filterFrom" type="date" />
+          </label>
+          <label class="field">
+            <span>Tugash sanasi</span>
+            <input id="filterTo" type="date" />
+          </label>
+          <label class="field">
+            <span>Tur</span>
+            <select id="filterKind">
+              <option value="all">Barcha turlar</option>
+              <option value="received">Faqat kirim (oldim)</option>
+              <option value="given">Faqat chiqim (berdim)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Kategoriya</span>
+            <select id="filterCategory"></select>
+          </label>
+          <label class="field grow">
+            <span>Qidirish</span>
+            <input id="filterSearch" type="search" placeholder="Izoh bo‘yicha…" />
+          </label>
+          <button id="resetFiltersBtn" class="btn ghost filter-reset" type="button">Filtrni tozalash</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sana</th>
+                <th>Kim</th>
+                <th>Harakat</th>
+                <th>Kategoriya</th>
+                <th>Izoh</th>
+                <th class="right">Siz uchun</th>
+                <th class="right">Amal</th>
+              </tr>
+            </thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="footer-note">Ma’lumotlar Supabase bulutida saqlanadi. Faqat ikki foydalanuvchi kirishi mumkin.</p>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
