@@ -1,21 +1,21 @@
-/* Pul hisobi — asosiy mantiq (Supabase + jadval + hisobot) */
+/* Pul hisobi — oddiy versiya: umumiy parol + bulut ombori */
 (function () {
   'use strict';
 
   var CATEGORIES = ['ovqat', 'transport', 'uy-joy', 'xarid', 'pul berish', 'boshqa'];
-
   var cfg = window.APP_CONFIG || {};
-  var SUPABASE_URL = String(cfg.url || '').trim();
-  var ANON_KEY = String(cfg.anonKey || '').trim();
+  var BIN_URL = String(cfg.binUrl || '').trim();
+  var BIN_KEY = String(cfg.binKey || '').trim();
+  var PASSWORD = String(cfg.password || '');
   var NAMES = cfg.names || {};
+  var CACHE_KEY = 'pul-hisobi-cache';
+  var SESSION_KEY = 'pul-hisobi-auth';
 
   var $ = function (id) { return document.getElementById(id); };
   var nf = new Intl.NumberFormat('uz-UZ', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   var money = function (n) { return nf.format(Math.abs(Number(n) || 0)); };
 
-  var client = null;
   var currentUser = null;
-  var activeUserId = null;
   var transactions = [];
   var editingId = null;
   var monthlyChart = null;
@@ -26,7 +26,7 @@
   /* ------------------ yordamchilar ------------------ */
 
   function configured() {
-    return SUPABASE_URL && ANON_KEY && !/YOUR_|PASTE_/i.test(SUPABASE_URL + ANON_KEY);
+    return BIN_URL && BIN_KEY && PASSWORD && !/YOUR_|PASTE_/i.test(BIN_URL + BIN_KEY);
   }
 
   function today() {
@@ -49,6 +49,11 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
+  function authorName(w) {
+    if (w === 'u') return NAMES.u || 'Qarimdosh';
+    return NAMES.men || 'Men';
+  }
+
   function toast(message, type) {
     var el = $('toast');
     el.textContent = message;
@@ -61,20 +66,10 @@
     $('loading').classList.toggle('hidden', !on);
   }
 
-  function displayName(email) {
-    var value = String(email || '');
-    if (currentUser && value && value === currentUser.email) return 'Siz';
-    if (NAMES[value]) return NAMES[value];
-    return (value.split('@')[0] || 'Qarimdosh').replace(/[._-]+/g, ' ');
-  }
-
-  /* Yozuvni hozirgi foydalanuvchi nuqtai nazaridan hisoblash.
-     Qarimdosh yozgan yozuv teskarisiga hisoblanadi. */
+  /* Har bir yozuv umumiy hisob nuqtai nazaridan: berdi = −, oldi = + */
   function signed(tx) {
-    var amount = Number(tx.amount) || 0;
-    var mine = !!currentUser && tx.created_by === currentUser.id;
-    if (tx.kind === 'given') return mine ? -amount : amount;
-    return mine ? amount : -amount;
+    var amount = Number(tx.a) || 0;
+    return tx.k === 'given' ? -amount : amount;
   }
 
   function cell(text, cls) {
@@ -92,6 +87,48 @@
     btn.dataset.action = action;
     btn.dataset.id = id;
     return btn;
+  }
+
+  function newId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'tx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  /* ------------------ bulut ombori ------------------ */
+
+  function cloudUrl() {
+    return BIN_URL + (BIN_URL.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+  }
+
+  function loadCloud() {
+    return fetch(cloudUrl(), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('server: ' + r.status);
+        return r.json();
+      });
+  }
+
+  function saveCloud(items) {
+    return fetch(BIN_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Bin-Key': BIN_KEY },
+      body: JSON.stringify({ app: 'pul-hisobi', items: items })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('server: ' + r.status);
+      return r.json();
+    });
+  }
+
+  function normalize(item) {
+    return {
+      id: String(item.id || newId()),
+      d: String(item.d || ''),
+      a: Number(item.a) || 0,
+      k: item.k === 'received' ? 'received' : 'given',
+      c: String(item.c || 'boshqa'),
+      n: String(item.n || ''),
+      w: item.w === 'u' ? 'u' : 'men'
+    };
   }
 
   /* ------------------ sozlash ------------------ */
@@ -143,36 +180,15 @@
     resetForm();
 
     if (!configured()) {
-      $('authError').textContent = 'Avval config.js faylida Supabase URL va anon kalitni to‘ldiring.';
-      $('loginBtn').disabled = true;
-      return;
-    }
-    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-      $('authError').textContent = 'Supabase kutubxonasi yuklanmadi. Internet aloqasini tekshiring.';
+      $('authError').textContent = 'Sozlamalar to‘liq emas: config.js ni tekshiring.';
       $('loginBtn').disabled = true;
       return;
     }
 
-    try {
-      client = window.supabase.createClient(SUPABASE_URL, ANON_KEY);
-    } catch (error) {
-      $('authError').textContent = 'Ulanish xatosi: ' + error.message;
-      $('loginBtn').disabled = true;
-      return;
-    }
-
-    client.auth.onAuthStateChange(function (event, session) {
-      if (event === 'SIGNED_OUT') setUser(null);
-      else if (session && session.user) setUser(session.user);
-    });
-
-    client.auth.getSession().then(function (result) {
-      var session = result && result.data && result.data.session;
-      setUser(session ? session.user : null);
-    });
+    if (sessionStorage.getItem(SESSION_KEY) === '1') enterApp();
   }
 
-  /* ------------------ autentifikatsiya ------------------ */
+  /* ------------------ kirish ------------------ */
 
   function login(event) {
     event.preventDefault();
@@ -181,44 +197,35 @@
     btn.disabled = true;
     btn.textContent = 'Kirish…';
 
-    client.auth.signInWithPassword({
-      email: $('loginEmail').value.trim(),
-      password: $('loginPassword').value
-    }).then(function (result) {
+    setTimeout(function () {
       btn.disabled = false;
       btn.textContent = 'Kirish';
-      if (result.error) {
-        $('authError').textContent = 'Kirish xatosi: ' + result.error.message;
-      } else {
+      if ($('loginPassword').value === PASSWORD) {
         $('loginPassword').value = '';
+        sessionStorage.setItem(SESSION_KEY, '1');
+        enterApp();
+      } else {
+        $('authError').textContent = 'Parol noto‘g‘ri.';
       }
-    });
+    }, 150);
   }
 
   function logout() {
-    client.auth.signOut().then(function (result) {
-      if (result.error) toast(result.error.message, 'error');
-    });
+    sessionStorage.removeItem(SESSION_KEY);
+    currentUser = null;
+    transactions = [];
+    destroyCharts();
+    $('authView').classList.remove('hidden');
+    $('appView').classList.add('hidden');
+    resetForm();
   }
 
-  function setUser(user) {
-    var id = user ? user.id : null;
-    if (id === activeUserId) return;
-    activeUserId = id;
-    currentUser = user;
-
-    var loggedIn = !!user;
-    $('authView').classList.toggle('hidden', loggedIn);
-    $('appView').classList.toggle('hidden', !loggedIn);
+  function enterApp() {
+    currentUser = { id: 'shared' };
+    $('authView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('userChip').textContent = 'Umumiy hisob';
     resetForm();
-
-    if (!loggedIn) {
-      transactions = [];
-      destroyCharts();
-      return;
-    }
-
-    $('userChip').textContent = displayName(user.email) + (user.email ? ' · ' + user.email : '');
     loadData();
   }
 
@@ -226,20 +233,20 @@
 
   function loadData() {
     setLoading(true);
-    return client
-      .from('transactions')
-      .select('id,created_at,tx_date,amount,kind,note,category,created_by,author_email')
-      .order('tx_date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .then(function (result) {
-        setLoading(false);
-        if (result.error) {
-          toast('Ma’lumot olishda xatolik: ' + result.error.message, 'error');
-          return;
-        }
-        transactions = result.data || [];
+    return loadCloud().then(function (data) {
+      transactions = (data && Array.isArray(data.items) ? data.items : []).map(normalize);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(transactions)); } catch (e) {}
+      render();
+    }).catch(function (error) {
+      try {
+        var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
+        transactions = Array.isArray(cached) ? cached.map(normalize) : [];
+        toast('Bulutga ulanib bo‘lmadi, saqlangan nusxa ko‘rsatilmoqda.', 'error');
         render();
-      });
+      } catch (e) {
+        toast('Ma’lumot olishda xatolik: ' + error.message, 'error');
+      }
+    }).then(function () { setLoading(false); });
   }
 
   function saveTx(event) {
@@ -250,44 +257,44 @@
       return;
     }
 
-    var payload = {
-      tx_date: $('txDate').value,
-      amount: Math.round(amount * 100) / 100,
-      kind: $('kind').value,
-      category: $('category').value,
-      note: $('note').value.trim()
+    var values = {
+      id: editingId || newId(),
+      d: $('txDate').value,
+      a: Math.round(amount * 100) / 100,
+      k: $('kind').value,
+      c: $('category').value,
+      n: $('note').value.trim(),
+      w: $('author').value
     };
+
+    var next = transactions.slice();
+    if (editingId) {
+      var index = next.findIndex(function (item) { return item.id === editingId; });
+      if (index !== -1) next[index] = values;
+      else next.unshift(values);
+    } else {
+      next.unshift(values);
+    }
 
     var btn = $('submitBtn');
     btn.disabled = true;
-    var query = editingId
-      ? client.from('transactions').update(payload).eq('id', editingId)
-      : client.from('transactions').insert(Object.assign({}, payload, {
-          created_by: currentUser.id,
-          author_email: currentUser.email || ''
-        }));
-
-    return query.then(function (result) {
-      btn.disabled = false;
-      if (result.error) {
-        toast('Saqlashda xatolik: ' + result.error.message, 'error');
-        return;
-      }
+    return saveCloud(next).then(function () {
       toast(editingId ? 'Yozuv yangilandi.' : 'Yozuv qo‘shildi.', 'success');
       resetForm();
       return loadData();
-    });
+    }).catch(function (error) {
+      toast('Saqlashda xatolik: ' + error.message, 'error');
+    }).then(function () { btn.disabled = false; });
   }
 
   function removeTx(id) {
     if (!window.confirm('Bu yozuvni o‘chirishga ishonchingiz komilmi?')) return;
-
-    client.from('transactions').delete().eq('id', id).then(function (result) {
-      if (result.error) toast('O‘chirishda xatolik: ' + result.error.message, 'error');
-      else {
-        toast('Yozuv o‘chirildi.', 'success');
-        loadData();
-      }
+    var next = transactions.filter(function (item) { return item.id !== id; });
+    saveCloud(next).then(function () {
+      toast('Yozuv o‘chirildi.', 'success');
+      return loadData();
+    }).catch(function (error) {
+      toast('O‘chirishda xatolik: ' + error.message, 'error');
     });
   }
 
@@ -296,11 +303,12 @@
     if (!tx) return;
 
     editingId = id;
-    $('amount').value = tx.amount;
-    $('txDate').value = tx.tx_date;
-    $('kind').value = tx.kind;
-    $('category').value = tx.category;
-    $('note').value = tx.note || '';
+    $('amount').value = tx.a;
+    $('txDate').value = tx.d;
+    $('kind').value = tx.k;
+    $('author').value = tx.w;
+    $('category').value = tx.c;
+    $('note').value = tx.n || '';
     $('formTitle').textContent = 'Yozuvni tahrirlash';
     $('submitBtn').textContent = 'Saqlash';
     $('cancelEditBtn').classList.remove('hidden');
@@ -311,6 +319,8 @@
     editingId = null;
     $('txForm').reset();
     $('txDate').value = today();
+    $('kind').value = 'given';
+    $('author').value = 'men';
     $('category').value = 'boshqa';
     $('formTitle').textContent = 'Yangi yozuv qo‘shish';
     $('submitBtn').textContent = 'Qo‘shish';
@@ -344,10 +354,10 @@
       var value = signed(tx);
       if (filters.kind === 'received' && value <= 0) return false;
       if (filters.kind === 'given' && value >= 0) return false;
-      if (filters.category !== 'all' && tx.category !== filters.category) return false;
-      if (filters.from && tx.tx_date < filters.from) return false;
-      if (filters.to && tx.tx_date > filters.to) return false;
-      if (filters.q && String(tx.note + ' ' + tx.category + ' ' + (tx.author_email || '')).toLowerCase().indexOf(filters.q) === -1) return false;
+      if (filters.category !== 'all' && tx.c !== filters.category) return false;
+      if (filters.from && tx.d < filters.from) return false;
+      if (filters.to && tx.d > filters.to) return false;
+      if (filters.q && String(tx.n + ' ' + tx.c + ' ' + authorName(tx.w)).toLowerCase().indexOf(filters.q) === -1) return false;
       return true;
     });
   }
@@ -374,7 +384,7 @@
     var positive = t.net > 0.004;
     var negative = t.net < -0.004;
     netEl.textContent = (positive ? '+' : negative ? '−' : '') + money(t.net) + ' so‘m';
-    netEl.className = 'stat-value' + (positive ? ' positive' : negative ? ' negative' : '');
+    netEl.className = 'stat-value' + (positive ? ' pos' : negative ? ' neg' : '');
     $('statNetLabel').textContent = positive ? 'Foyda' : negative ? 'Ziyon' : 'Teng';
 
     if (!positive && !negative) {
@@ -406,21 +416,17 @@
     rows.forEach(function (tx) {
       var value = signed(tx);
       var tr = document.createElement('tr');
-      tr.appendChild(cell(fmtDate(tx.tx_date)));
-      tr.appendChild(cell(displayName(tx.author_email)));
-      tr.appendChild(cell(tx.kind === 'given' ? 'Berdi' : 'Oldi'));
-      tr.appendChild(cell(cap(tx.category)));
-      tr.appendChild(cell(tx.note || '—', 'note-cell'));
+      tr.appendChild(cell(fmtDate(tx.d)));
+      tr.appendChild(cell(authorName(tx.w)));
+      tr.appendChild(cell(tx.k === 'given' ? 'Berdi' : 'Oldi'));
+      tr.appendChild(cell(cap(tx.c)));
+      tr.appendChild(cell(tx.n || '—', 'note-cell'));
       tr.appendChild(cell((value >= 0 ? '+' : '−') + money(value) + ' so‘m', 'right ' + (value >= 0 ? 'pos' : 'neg')));
 
       var actionTd = document.createElement('td');
       actionTd.className = 'right actions-cell';
-      if (currentUser && tx.created_by === currentUser.id) {
-        actionTd.appendChild(actionButton('Tahrirla', 'btn ghost sm', 'edit', tx.id));
-        actionTd.appendChild(actionButton('O‘chir', 'btn danger sm', 'delete', tx.id));
-      } else {
-        actionTd.textContent = '—';
-      }
+      actionTd.appendChild(actionButton('Tahrirla', 'btn ghost sm', 'edit', tx.id));
+      actionTd.appendChild(actionButton('O‘chir', 'btn danger sm', 'delete', tx.id));
       tr.appendChild(actionTd);
       tbody.appendChild(tr);
     });
@@ -431,7 +437,7 @@
   function monthlySummary(rows) {
     var map = new Map();
     rows.forEach(function (tx) {
-      var key = String(tx.tx_date || '').slice(0, 7);
+      var key = String(tx.d || '').slice(0, 7);
       if (!/^\d{4}-\d{2}$/.test(key)) return;
       var item = map.get(key) || { key: key, incoming: 0, outgoing: 0 };
       var value = signed(tx);
@@ -485,21 +491,20 @@
     $('charts').classList.toggle('hidden', empty);
     if (empty || typeof window.Chart !== 'function') return;
 
-    // Oylik kirim/chiqim
     monthlyChart = new window.Chart($('monthlyChart').getContext('2d'), {
       type: 'bar',
       data: {
         labels: summary.map(function (m) { return fmtMonth(m.key); }),
         datasets: [
           {
-            label: 'Siz oldingiz',
+            label: 'Oldim',
             data: summary.map(function (m) { return Math.round(m.incoming * 100) / 100; }),
             backgroundColor: '#16a34a',
             borderRadius: 6,
             maxBarThickness: 26
           },
           {
-            label: 'Siz berdingiz',
+            label: 'Berdi',
             data: summary.map(function (m) { return Math.round(m.outgoing * 100) / 100; }),
             backgroundColor: '#ef4444',
             borderRadius: 6,
@@ -521,14 +526,12 @@
       }
     });
 
-    // Chiqimlarning kategoriyalar bo'yicha taqsimoti
     var byCategory = new Map();
     rows.forEach(function (tx) {
       var value = signed(tx);
-      if (value < 0) byCategory.set(tx.category, (byCategory.get(tx.category) || 0) + (-value));
+      if (value < 0) byCategory.set(tx.c, (byCategory.get(tx.c) || 0) + (-value));
     });
     var entries = Array.from(byCategory.entries()).sort(function (a, b) { return b[1] - a[1]; });
-
     if (!entries.length) entries = [['Chiqim yo‘q', 1]];
 
     categoryChart = new window.Chart($('categoryChart').getContext('2d'), {

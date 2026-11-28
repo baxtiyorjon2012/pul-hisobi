@@ -1,78 +1,43 @@
-# Pul hisobi
+# Pul hisobi (oddiy versiya)
 
-Ikki kishi o‘rtasidagi pul berish/olishlarni hisoblaydigan oddiy veb-sayt.
-**Foyda / ziyon**, **kim kimga qarzdor** va **oylik hisobot** (jadval + grafik) ko‘rsatadi.
+Ikki kishi o‘rtasidagi pul berish/olish hisobi. **Berdi / oldi**, **foyda-zion**,
+**kim kimga qarzdor** va **oylik hisobot** (jadval + grafik) ko‘rsatadi.
 
-Texnologiya: HTML + CSS + JavaScript, ma’lumotlar Supabase bulutida saqlanadi.
+Texnologiya: HTML + CSS + JavaScript. Ma’lumotlar umumiy bulutda saqlanadi
+(`jsonstorage.com`), Supabase yoki API kaliti kerak emas.
 
----
+## Ishga tushirish
 
-## 1. Supabase’ni sozlash (bir marta)
+1. Fayllarni istalgan statik hostingga yuklang (Netlify, Vercel, GitHub Pages va h.k.).
+2. Ikkala kishi saytga kirib, **bir xil parol** (`odii199202`) bilan kiradi.
+3. Yozuv qo‘shganda **“Kim qo‘ydi”** maydonida o‘zingizni yoki qarimdoshni tanlang.
 
-1. [supabase.com](https://supabase.com) saytida yangi loyiha yarating.
-2. chap menyudan **SQL Editor** → **New query** ni tanlang.
-3. `supabase_setup.sql` faylidagi skriptni yopishtirib **Run** bosing.
-4. **Authentication → Users → Add user** orqali **2 ta foydalanuvchi** yarating
-   (siz va qarimdosh). Email va parolni o‘zingiz belgilang.
+Havola: https://hisobkitobuchun.netlify.app
 
-## 2. Kalitlarni kiritish
+## Ma’lumotlar qayerda?
 
-1. **Project Settings → API** bo‘limiga kiring.
-2. `config.js` faylini oching va quyidagilarni almashtiring:
+`config.js` dagi `binUrl` — umumiy ombor manzili. Har bir o‘zgartirish shu omborga
+yoziladi, ikki kishi ham bir xil ma’lumotni ko‘radi. `binKey` faqat yozish uchun
+ishlatiladi; uni o‘zgartirmang.
 
-```js
-url: 'https://YOUR_PROJECT.supabase.co',  // Project URL
-anonKey: 'YOUR_ANON_KEY'                   // anon public key
-```
+> ⚠️ Bu oddiy versiya: parol va ombor kaliti sahifa kodida ko‘rinadi.
+> Maxfiy ma’lumotlar uchun mo‘ljallanmagan.
 
-> ⚠️ `service_role` kalitini bu yerga **yozmang** — u faqat server uchun.
-> Anon kalit ko‘rinishi normal, xavfsizlik `supabase_setup.sql` dagi RLS bilan ta’minlanadi.
+## Qanday hisoblanadi?
 
-Ixtiyoriy: `config.js` ichidagi `names` obyektiga email → ism mosligini yozsangiz,
-jadvalda email o‘rniga ism ko‘rinadi.
-
-## 3. Ishga tushirish
-
-### Internetga yuklash (tavsiya etiladi)
-Barcha fayllarni istalgan statik hostingga yuklang:
-- **Netlify**: papkani `deploy.netlify.com` ga sudrab tashlang
-- **Vercel**: `vercel --prod`
-- yoki Supabase **Storage** / istalgan veb-hosting.
-
-Keyin sayt havolasini ikkala kishiga bering — kirish uchun o‘z akkauntlari kerak.
-
-### Kompyuterda sinash
-`file://` orqali ochish ba’zi brauzerlarda bloklanadi. Mahalliy server ishga tushiring:
-
-```bash
-# Variant 1
-npx serve .
-
-# Variant 2 (Python o'rnatilgan bo'lsa)
-python -m http.server 8000
-```
-
-Keyin `http://localhost:3000` yoki `http://localhost:8000` ni oching.
-
----
-
-## Qanday ishlaydi?
-
-- Har bir yozuv **“Men berdim”** yoki **“Men oldim”** shaklida kiritiladi.
-- Qarimdosh kiritgan yozuv siz uchun teskari tomonga hisoblanadi:
-  u “berdi” → siz **oldingiz**, u “oldi” → siz **berdingiz**.
+- Umumiy hisob nuqtai nazaridan: **berdi = −**, **oldi = +**.
 - **Sof natija = olingan − berilgan**
-  - musbat → **foyda**, lekin siz qarimdoshingizga shu summani qaytarishingiz kerak;
-  - manfiy → **ziyon**, lekin qarimdosh sizga shu summani to‘lashi kerak.
-- Filtrlar (sana, tur, kategoriya, qidiruv) ham jadvalga, ham hisobotga ta’sir qiladi.
+  - musbat → **foyda**, siz qarimdoshingizga shu summani qaytarishingiz kerak;
+  - manfiy → **ziyon**, qarimdosh sizga shu summani to‘lashi kerak.
+- Sana, tur, kategoriya va qidiruv filtrlari jadvalga ham, hisobotga ham ta’sir qiladi.
 
 ## Fayllar
 
 | Fayl | Vazifasi |
 |---|---|
-| `index.html` | Sahifa tuzilması |
+| `index.html` | Sahifa tuzilmasi |
 | `style.css` | Dizayn (mobilga mos) |
-| `config.js` | Supabase URL va kalit |
-| `app.js` | Hisoblash, jadval, grafiklar |
-| `supabase_setup.sql` | Baza va xavfsizlik qoidalari |
-| `reja.md` | Reja eslatmasi |
+| `app.js` | Kirish, saqlash, hisoblash, jadval, grafiklar |
+| `config.js` | Ombor manzili, kaliti va parol |
+
+`supabase_setup.sql` eski versiyadan qolgan — bu versiyada kerak emas.

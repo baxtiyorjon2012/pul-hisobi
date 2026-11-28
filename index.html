@@ -23,10 +23,6 @@
 
       <form id="loginForm">
         <label class="field">
-          <span>Email</span>
-          <input id="loginEmail" type="email" autocomplete="username" placeholder="siz@misol.uz" required />
-        </label>
-        <label class="field">
           <span>Parol</span>
           <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
         </label>
@@ -34,7 +30,7 @@
         <button id="loginBtn" type="submit" class="btn primary block">Kirish</button>
       </form>
 
-      <p class="hint">Faqat Supabase’da yaratilgan ikki akkaunt kira oladi. Ro‘yxatdan o‘tish bu sahifada emas.</p>
+      <p class="hint">Ikki kishi bir xil parol bilan kiradi. Yozuvlar umumiy hisobda saqlanadi.</p>
     </div>
   </section>
 
@@ -77,8 +73,15 @@
           <label class="field">
             <span>Tur</span>
             <select id="kind" required>
-              <option value="given">Men berdim</option>
-              <option value="received">Men oldim</option>
+              <option value="given">Berdi</option>
+              <option value="received">Oldi</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Kim qo‘ydi</span>
+            <select id="author" required>
+              <option value="men">Men</option>
+              <option value="u">Qarimdosh</option>
             </select>
           </label>
           <label class="field">
@@ -212,11 +215,10 @@
         </div>
       </section>
 
-      <p class="footer-note">Ma’lumotlar Supabase bulutida saqlanadi. Faqat ikki foydalanuvchi kirishi mumkin.</p>
+      <p class="footer-note">Ma’lumotlar umumiy bulutda saqlanadi. Har ikki kishi bir xil ko‘rinishni ko‘radi.</p>
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
