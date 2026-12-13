@@ -48,6 +48,7 @@ shuning uchun ombor manzilini bilgan kishi uni o‘qiy oladi.
   - musbat → **foyda**;
   - manfiy → **ziyon**.
 - Sana, tur, kategoriya va qidiruv filtrlari jadvalga ham, hisobotga ham ta’sir qiladi.
+- **Soni** maydoni ixtiyoriy — mahsulot donasini kiritish uchun (masalan, 12 dona).
 
 ## Fayllar
 

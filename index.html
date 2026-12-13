@@ -56,7 +56,7 @@
         <div class="card-head">
           <div>
             <h2 id="formTitle">Yangi yozuv qo‘shish</h2>
-            <p class="muted">Pullarni kim bergan va kim olganini belgilang.</p>
+            <p class="muted">Summa, soni, sana va kategoriyani belgilang.</p>
           </div>
           <button id="cancelEditBtn" type="button" class="btn ghost hidden">Tahrirlashni bekor qilish</button>
         </div>
@@ -65,6 +65,10 @@
           <label class="field">
             <span>Summa (so‘m)</span>
             <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="100000" required />
+          </label>
+          <label class="field">
+            <span>Soni (dona)</span>
+            <input id="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1" />
           </label>
           <label class="field">
             <span>Sana</span>
@@ -186,6 +190,7 @@
                 <th>Sana</th>
                 <th>Harakat</th>
                 <th>Kategoriya</th>
+                <th class="right">Soni</th>
                 <th>Izoh</th>
                 <th class="right">Siz uchun</th>
                 <th class="right">Amal</th>

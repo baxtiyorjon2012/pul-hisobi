@@ -332,7 +332,7 @@ input::placeholder { color: #a3acbb; }
         <div class="card-head">
           <div>
             <h2 id="formTitle">Yangi yozuv qo‘shish</h2>
-            <p class="muted">Pullarni kim bergan va kim olganini belgilang.</p>
+            <p class="muted">Summa, soni, sana va kategoriyani belgilang.</p>
           </div>
           <button id="cancelEditBtn" type="button" class="btn ghost hidden">Tahrirlashni bekor qilish</button>
         </div>
@@ -341,6 +341,10 @@ input::placeholder { color: #a3acbb; }
           <label class="field">
             <span>Summa (so‘m)</span>
             <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="100000" required />
+          </label>
+          <label class="field">
+            <span>Soni (dona)</span>
+            <input id="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1" />
           </label>
           <label class="field">
             <span>Sana</span>
@@ -462,6 +466,7 @@ input::placeholder { color: #a3acbb; }
                 <th>Sana</th>
                 <th>Harakat</th>
                 <th>Kategoriya</th>
+                <th class="right">Soni</th>
                 <th>Izoh</th>
                 <th class="right">Siz uchun</th>
                 <th class="right">Amal</th>
@@ -594,6 +599,11 @@ window.APP_CONFIG = {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
+  function quantityValue() {
+    var qty = Number($('qty').value);
+    return Number.isFinite(qty) && qty > 0 ? Math.round(qty * 100) / 100 : 0;
+  }
+
   function toast(message, type) {
     var el = $('toast');
     el.textContent = message;
@@ -668,7 +678,8 @@ window.APP_CONFIG = {
       a: Number(item.a) || 0,
       k: item.k === 'received' ? 'received' : 'given',
       c: String(item.c || 'boshqa'),
-      n: String(item.n || '')
+      n: String(item.n || ''),
+      q: Number(item.q) || 0
     };
   }
 
@@ -859,7 +870,8 @@ window.APP_CONFIG = {
       a: Math.round(amount * 100) / 100,
       k: $('kind').value,
       c: $('category').value,
-      n: $('note').value.trim()
+      n: $('note').value.trim(),
+      q: quantityValue()
     };
 
     var next = transactions.slice();
@@ -903,6 +915,7 @@ window.APP_CONFIG = {
     $('kind').value = tx.k;
     $('category').value = tx.c;
     $('note').value = tx.n || '';
+    $('qty').value = tx.q > 0 ? tx.q : '';
     $('formTitle').textContent = 'Yozuvni tahrirlash';
     $('submitBtn').textContent = 'Saqlash';
     $('cancelEditBtn').classList.remove('hidden');
@@ -989,7 +1002,7 @@ window.APP_CONFIG = {
     if (!rows.length) {
       var emptyRow = document.createElement('tr');
       var emptyCell = cell('Bu filtr bo‘yicha yozuv yo‘q.', 'empty-cell');
-      emptyCell.colSpan = 6;
+      emptyCell.colSpan = 7;
       emptyRow.appendChild(emptyCell);
       tbody.appendChild(emptyRow);
       return;
@@ -1001,6 +1014,7 @@ window.APP_CONFIG = {
       tr.appendChild(cell(fmtDate(tx.d)));
       tr.appendChild(cell(tx.k === 'given' ? 'Berdi' : 'Oldi'));
       tr.appendChild(cell(cap(tx.c)));
+      tr.appendChild(cell(tx.q > 0 ? nf.format(tx.q) + ' dona' : '—', 'right'));
       tr.appendChild(cell(tx.n || '—', 'note-cell'));
       tr.appendChild(cell((value >= 0 ? '+' : '−') + money(value) + ' so‘m', 'right ' + (value >= 0 ? 'pos' : 'neg')));
 

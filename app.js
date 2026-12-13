@@ -49,6 +49,11 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
+  function quantityValue() {
+    var qty = Number($('qty').value);
+    return Number.isFinite(qty) && qty > 0 ? Math.round(qty * 100) / 100 : 0;
+  }
+
   function toast(message, type) {
     var el = $('toast');
     el.textContent = message;
@@ -123,7 +128,8 @@
       a: Number(item.a) || 0,
       k: item.k === 'received' ? 'received' : 'given',
       c: String(item.c || 'boshqa'),
-      n: String(item.n || '')
+      n: String(item.n || ''),
+      q: Number(item.q) || 0
     };
   }
 
@@ -314,7 +320,8 @@
       a: Math.round(amount * 100) / 100,
       k: $('kind').value,
       c: $('category').value,
-      n: $('note').value.trim()
+      n: $('note').value.trim(),
+      q: quantityValue()
     };
 
     var next = transactions.slice();
@@ -358,6 +365,7 @@
     $('kind').value = tx.k;
     $('category').value = tx.c;
     $('note').value = tx.n || '';
+    $('qty').value = tx.q > 0 ? tx.q : '';
     $('formTitle').textContent = 'Yozuvni tahrirlash';
     $('submitBtn').textContent = 'Saqlash';
     $('cancelEditBtn').classList.remove('hidden');
@@ -444,7 +452,7 @@
     if (!rows.length) {
       var emptyRow = document.createElement('tr');
       var emptyCell = cell('Bu filtr bo‘yicha yozuv yo‘q.', 'empty-cell');
-      emptyCell.colSpan = 6;
+      emptyCell.colSpan = 7;
       emptyRow.appendChild(emptyCell);
       tbody.appendChild(emptyRow);
       return;
@@ -456,6 +464,7 @@
       tr.appendChild(cell(fmtDate(tx.d)));
       tr.appendChild(cell(tx.k === 'given' ? 'Berdi' : 'Oldi'));
       tr.appendChild(cell(cap(tx.c)));
+      tr.appendChild(cell(tx.q > 0 ? nf.format(tx.q) + ' dona' : '—', 'right'));
       tr.appendChild(cell(tx.n || '—', 'note-cell'));
       tr.appendChild(cell((value >= 0 ? '+' : '−') + money(value) + ' so‘m', 'right ' + (value >= 0 ? 'pos' : 'neg')));
 
