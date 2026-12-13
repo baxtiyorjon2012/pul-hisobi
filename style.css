@@ -1,16 +1,17 @@
 :root {
-  --bg: #f4f6fb;
+  --bg: #eceff3;
   --surface: #ffffff;
-  --text: #162033;
-  --muted: #667085;
-  --border: #e4e8f0;
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --green: #16a34a;
-  --red: #dc2626;
-  --amber: #d97706;
-  --shadow: 0 8px 26px rgba(20, 35, 70, 0.07);
-  --radius: 14px;
+  --text: #1b2430;
+  --muted: #5f6b7a;
+  --border: #d8dde4;
+  --primary: #f59e0b;
+  --primary-dark: #d97706;
+  --green: #15803d;
+  --red: #b91c1c;
+  --amber: #f59e0b;
+  --ink: #1f2937;
+  --shadow: 0 8px 24px rgba(24, 34, 48, 0.09);
+  --radius: 12px;
 }
 
 * { box-sizing: border-box; }
@@ -20,7 +21,11 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(31, 41, 55, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 41, 55, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
@@ -39,9 +44,13 @@ body {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at 20% 15%, #e0eaff 0, transparent 40%),
-              radial-gradient(circle at 85% 80%, #e8f6ef 0, transparent 45%),
-              var(--bg);
+  background:
+    linear-gradient(rgba(31, 41, 55, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 41, 55, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 20% 15%, #fde68a 0, transparent 42%),
+    radial-gradient(circle at 85% 80%, #dbeafe 0, transparent 45%),
+    var(--bg);
+  background-size: 32px 32px, 32px 32px, auto, auto, auto;
 }
 
 .auth-card {
@@ -49,7 +58,8 @@ body {
   max-width: 420px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-top: 4px solid var(--primary);
+  border-radius: 18px;
   box-shadow: var(--shadow);
   padding: 36px 32px 28px;
   text-align: center;
@@ -78,11 +88,12 @@ body {
 .logo {
   width: 54px; height: 54px;
   margin: 0 auto;
-  border-radius: 16px;
+  border-radius: 14px;
   display: grid; place-items: center;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-  color: #fff; font-size: 26px; font-weight: 800;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, .28);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: var(--ink); font-size: 26px; font-weight: 900;
+  border: 2px solid var(--ink);
+  box-shadow: 0 8px 18px rgba(245, 158, 11, .35);
 }
 .logo.small { width: 40px; height: 40px; border-radius: 12px; font-size: 19px; margin: 0; }
 
@@ -95,12 +106,19 @@ body {
   gap: 16px; flex-wrap: wrap;
   position: sticky; top: 0; z-index: 5;
 }
+.topbar::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -6px; height: 6px;
+  background: repeating-linear-gradient(135deg, var(--primary) 0 12px, var(--ink) 12px 24px);
+  opacity: .9;
+  pointer-events: none;
+}
 .topbar .brand { display: flex; align-items: center; gap: 12px; }
 .topbar h1 { font-size: 18px; margin: 0; }
 .topbar .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
 .user-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .chip {
-  background: #eef2ff; color: #3730a3;
+  background: var(--ink); color: #fcd34d;
   padding: 6px 12px; border-radius: 999px;
   font-size: 12px; font-weight: 600;
 }
@@ -119,7 +137,11 @@ body {
   gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
 }
 .card-head h2 { font-size: 17px; margin: 0; }
-.section-title { font-size: 14px; margin: 24px 0 10px; }
+.section-title {
+  font-size: 14px; margin: 24px 0 10px;
+  padding-left: 9px;
+  border-left: 4px solid var(--primary);
+}
 
 /* ===================== Formlar ===================== */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -138,7 +160,7 @@ input, select {
 }
 input:focus, select:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .18);
 }
 input::placeholder { color: #a3acbb; }
 
@@ -160,8 +182,8 @@ input::placeholder { color: #a3acbb; }
 }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
-.btn.primary { background: var(--primary); color: #fff; }
-.btn.primary:hover:not(:disabled) { background: var(--primary-dark); }
+.btn.primary { background: var(--primary); color: var(--ink); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { background: var(--primary-dark); color: #fff; }
 .btn.ghost { background: #f2f4f8; color: #475467; border-color: var(--border); }
 .btn.ghost:hover { background: #e8ecf3; }
 .btn.block { width: 100%; margin-top: 18px; }
@@ -182,6 +204,8 @@ input::placeholder { color: #a3acbb; }
   display: flex; flex-direction: column; gap: 6px;
   border-top: 3px solid var(--primary);
 }
+.stat:nth-child(1) { border-top-color: #dc2626; }
+.stat:nth-child(2) { border-top-color: #15803d; }
 .stat.accent { border-top-color: var(--amber); }
 .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
 .stat-value { font-size: 21px; letter-spacing: -.3px; word-break: break-word; }
@@ -210,14 +234,17 @@ input::placeholder { color: #a3acbb; }
 .data-table th {
   text-align: left;
   font-size: 11px; text-transform: uppercase; letter-spacing: .4px;
-  color: var(--muted); font-weight: 700;
+  color: #f3f4f6; font-weight: 700;
   padding: 10px 10px;
-  border-bottom: 1px solid var(--border);
+  background: var(--ink);
+  border-bottom: 1px solid var(--ink);
   white-space: nowrap;
 }
-.data-table td { padding: 11px 10px; border-bottom: 1px solid #f0f2f6; vertical-align: middle; }
+.data-table th:first-child { border-top-left-radius: 8px; }
+.data-table th:last-child { border-top-right-radius: 8px; }
+.data-table td { padding: 11px 10px; border-bottom: 1px solid #eef0f4; vertical-align: middle; }
 .data-table tbody tr:last-child td { border-bottom: 0; }
-.data-table tbody tr:hover { background: #fafbff; }
+.data-table tbody tr:hover { background: #fffaf0; }
 .data-table .note-cell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .empty-cell { text-align: center; color: var(--muted); padding: 26px !important; }
 .actions-cell { white-space: nowrap; }
