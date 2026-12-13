@@ -24,7 +24,13 @@
       <form id="loginForm">
         <label class="field">
           <span>Parol</span>
-          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          <div class="pw-wrap">
+            <input id="loginPassword" type="password" autocomplete="current-password" aria-label="Parol" placeholder="••••••••" required />
+            <button id="togglePassword" type="button" class="pw-toggle">Ko‘rsatish</button>
+          </div>        </label>
+        <label class="remember">
+          <input id="rememberMe" type="checkbox" checked />
+          <span>Bu qurilmada eslab qol</span>
         </label>
         <p id="authError" class="error" role="alert"></p>
         <button id="loginBtn" type="submit" class="btn primary block">Kirish</button>

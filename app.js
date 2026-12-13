@@ -72,9 +72,10 @@
     return tx.k === 'given' ? -amount : amount;
   }
 
-  function cell(text, cls) {
+  function cell(text, cls, label) {
     var td = document.createElement('td');
     if (cls) td.className = cls;
+    if (label) td.dataset.label = label;
     td.textContent = text;
     return td;
   }
@@ -158,6 +159,12 @@
 
   function bindEvents() {
     $('loginForm').addEventListener('submit', login);
+    $('togglePassword').addEventListener('click', function () {
+      var input = $('loginPassword');
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      this.textContent = show ? 'Yashirish' : 'Ko‘rsatish';
+    });
     $('logoutBtn').addEventListener('click', logout);
     $('txForm').addEventListener('submit', saveTx);
     $('cancelEditBtn').addEventListener('click', resetForm);
@@ -189,7 +196,7 @@
       return;
     }
 
-    if (sessionStorage.getItem(SESSION_KEY) === '1') enterApp();
+    if (localStorage.getItem(SESSION_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1') enterApp();
   }
 
   /* ------------------ kirish ------------------ */
@@ -206,7 +213,13 @@
       btn.textContent = 'Kirish';
       if ($('loginPassword').value === currentPassword) {
         $('loginPassword').value = '';
-        sessionStorage.setItem(SESSION_KEY, '1');
+        if ($('rememberMe').checked) {
+          localStorage.setItem(SESSION_KEY, '1');
+          sessionStorage.removeItem(SESSION_KEY);
+        } else {
+          sessionStorage.setItem(SESSION_KEY, '1');
+          localStorage.removeItem(SESSION_KEY);
+        }
         enterApp();
       } else {
         $('authError').textContent = 'Parol noto‘g‘ri.';
@@ -215,6 +228,7 @@
   }
 
   function logout() {
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
     currentUser = null;
     transactions = [];
@@ -461,12 +475,12 @@
     rows.forEach(function (tx) {
       var value = signed(tx);
       var tr = document.createElement('tr');
-      tr.appendChild(cell(fmtDate(tx.d)));
-      tr.appendChild(cell(tx.k === 'given' ? 'Berdi' : 'Oldi'));
-      tr.appendChild(cell(cap(tx.c)));
-      tr.appendChild(cell(tx.q > 0 ? nf.format(tx.q) + ' dona' : '—', 'right'));
-      tr.appendChild(cell(tx.n || '—', 'note-cell'));
-      tr.appendChild(cell((value >= 0 ? '+' : '−') + money(value) + ' so‘m', 'right ' + (value >= 0 ? 'pos' : 'neg')));
+      tr.appendChild(cell(fmtDate(tx.d), '', 'Sana'));
+      tr.appendChild(cell(tx.k === 'given' ? 'Berdi' : 'Oldi', '', 'Harakat'));
+      tr.appendChild(cell(cap(tx.c), '', 'Kategoriya'));
+      tr.appendChild(cell(tx.q > 0 ? nf.format(tx.q) + ' dona' : '—', 'right', 'Soni'));
+      tr.appendChild(cell(tx.n || '—', 'note-cell', 'Izoh'));
+      tr.appendChild(cell((value >= 0 ? '+' : '−') + money(value) + ' so‘m', 'right ' + (value >= 0 ? 'pos' : 'neg'), 'Siz uchun'));
 
       var actionTd = document.createElement('td');
       actionTd.className = 'right actions-cell';
@@ -508,11 +522,11 @@
     summary.forEach(function (item) {
       var net = item.incoming - item.outgoing;
       var tr = document.createElement('tr');
-      tr.appendChild(cell(fmtMonth(item.key)));
-      tr.appendChild(cell(money(item.incoming) + ' so‘m', 'right pos'));
-      tr.appendChild(cell(money(item.outgoing) + ' so‘m', 'right neg'));
-      tr.appendChild(cell((net >= 0 ? '+' : '−') + money(net) + ' so‘m', 'right ' + (net >= 0 ? 'pos' : 'neg')));
-      tr.appendChild(cell(net > 0 ? 'Foyda' : net < 0 ? 'Ziyon' : 'Teng'));
+      tr.appendChild(cell(fmtMonth(item.key), '', 'Oy'));
+      tr.appendChild(cell(money(item.incoming) + ' so‘m', 'right pos', 'Kirim'));
+      tr.appendChild(cell(money(item.outgoing) + ' so‘m', 'right neg', 'Chiqim'));
+      tr.appendChild(cell((net >= 0 ? '+' : '−') + money(net) + ' so‘m', 'right ' + (net >= 0 ? 'pos' : 'neg'), 'Sof'));
+      tr.appendChild(cell(net > 0 ? 'Foyda' : net < 0 ? 'Ziyon' : 'Teng', '', 'Holat'));
       tbody.appendChild(tr);
     });
   }
