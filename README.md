@@ -8,9 +8,14 @@ Texnologiya: HTML + CSS + JavaScript. Ma’lumotlar umumiy bulutda saqlanadi
 
 ## Hamma uchun ochiq havola
 
-**https://htmlpreview.github.io/?https://github.com/baxtiyorjon2012/pul-hisobi/blob/main/dist/index.html**
+**https://baxtiyorjon2012.github.io/pul-hisobi/**
 
-Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havola `main` branchiga bog‘langan: manzil **hech qachon o‘zgarmaydi** va har doim eng yangi versiyani ko‘rsatadi. Uni istalgan kishiga yuborish mumkin; parol `7777777`.
+Bu manzil **hech qachon o‘zgarmaydi** va har doim eng yangi versiyani ko‘rsatadi
+(GitHub Pages orqali chop etiladi). Yangilanish `main` branchiga yuborilishi bilan
+avtomatik ko‘rinadi — yangi havola tarqatish shart emas. Parol `7777777`.
+
+Sayt bitta fayldan (`docs/index.html`) iborat: CSS va barcha skriptlar ichiga
+joylangan, shuning uchun tashqi CDN bloklanishi ishga xalaqit bermaydi.
 
 Agar o‘zingizning doimiy domeningizga joylashtirmoqchi bo‘lsangiz, `dist/index.html` faylini Netlify’ga yangi deploy sifatida yuklang (yoki mavjud `hisobkitobuchun` saytiga qayta yuklang).
 
@@ -58,7 +63,8 @@ shuning uchun ombor manzilini bilgan kishi uni o‘qiy oladi.
 | `style.css` | Dizayn (mobilga mos, manba) |
 | `app.js` | Kirish, saqlash, hisoblash, jadval, grafiklar (manba) |
 | `config.js` | Ombor manzili, kaliti va parol |
-| `dist/index.html` | Hamma uchun ochiq, bitta faylli tayyor versiya |
-| `build.ps1` | `dist/index.html` ni qayta yig‘adi |
+| `dist/index.html` | Bitta faylli tayyor versiya (lokal/arxiv uchun) |
+| `docs/index.html` | GitHub Pages uchun nusxa — sayt ildizida shu ochiladi |
+| `build.ps1` | `dist/index.html` va `docs/index.html` ni qayta yig‘adi |
 
 `supabase_setup.sql` eski versiyadan qolgan — bu versiyada kerak emas.

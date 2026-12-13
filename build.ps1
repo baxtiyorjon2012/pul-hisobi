@@ -31,4 +31,10 @@ $html = $html.Replace('<script src="app.js"></script>', "<script>`n" + (Inline-S
 $out = Join-Path $dist 'index.html'
 $utf8NoBom = New-Object Text.UTF8Encoding($false)
 [IO.File]::WriteAllText($out, $html, $utf8NoBom)
+
+# GitHub Pages uchun nusxa: docs/index.html (sayt ildizida ochiladi)
+$docs = Join-Path $root 'docs'
+if (-not (Test-Path $docs)) { New-Item -ItemType Directory -Path $docs -Force | Out-Null }
+[IO.File]::WriteAllText((Join-Path $docs 'index.html'), $html, $utf8NoBom)
+
 Write-Host ("Tayyor: {0} ({1:N1} KB)" -f $out, ((Get-Item $out).Length / 1KB))
