@@ -42,73 +42,6 @@ body {
 .pos { color: var(--green); font-weight: 600; }
 .neg { color: var(--red); font-weight: 600; }
 
-/* ===================== Yorqin kutish banneri ===================== */
-.welcome-banner {
-  position: relative;
-  overflow: hidden;
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 10px 16px;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: .3px;
-  text-align: center;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, .25);
-  background: linear-gradient(90deg, #ff3d81, #ff8a00, #ffe600, #22c55e, #06b6d4, #7c3aed, #ff3d81);
-  background-size: 300% 100%;
-  animation: welcomeFlow 5s linear infinite;
-  box-shadow: 0 4px 18px rgba(124, 58, 237, .35);
-  max-height: 90px;
-  opacity: 1;
-  transition: min-height .45s ease, max-height .45s ease, opacity .45s ease, padding .45s ease;
-}
-.welcome-banner.welcome-done {
-  min-height: 0;
-  max-height: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.fireworks {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-.welcome-banner::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .18), transparent, rgba(255, 255, 255, .18));
-  animation: welcomeShine 3s ease-in-out infinite;
-  pointer-events: none;
-}
-.welcome-spark {
-  position: relative;
-  font-size: 16px;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, .8));
-  animation: welcomePop 1.6s ease-in-out infinite;
-}
-.welcome-spark:last-child { animation-delay: .8s; }
-@keyframes welcomeFlow { to { background-position: 300% 0; } }
-@keyframes welcomeShine {
-  0%, 100% { opacity: .2; transform: translateX(-30%); }
-  50% { opacity: .7; transform: translateX(30%); }
-}
-@keyframes welcomePop {
-  0%, 100% { transform: scale(1) rotate(-8deg); }
-  50% { transform: scale(1.3) rotate(8deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .welcome-banner, .welcome-banner::before, .welcome-spark { animation: none; }
-}
-
 /* ===================== Kirish ===================== */
 .auth-wrap {
   min-height: 100vh;
@@ -233,7 +166,7 @@ input::placeholder { color: #a3acbb; }
 .error { color: var(--red); font-size: 13px; min-height: 18px; margin: 10px 0 0; }
 
 /* ===================== Xulosa kartalari ===================== */
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .stat {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -246,13 +179,11 @@ input::placeholder { color: #a3acbb; }
 .stat.accent { border-top-color: var(--amber); }
 .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
 .stat-value { font-size: 21px; letter-spacing: -.3px; word-break: break-word; }
-.stat-value.small-text { font-size: 17px; }
 .stat-value.positive { color: var(--green); }
 .stat-value.negative { color: var(--red); }
 .stat-foot { font-size: 12px; color: var(--muted); }
 
 /* ===================== Hisobot ===================== */
-.charts { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
 .chart-box {
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -260,7 +191,7 @@ input::placeholder { color: #a3acbb; }
   min-width: 0;
 }
 .chart-box h3 { font-size: 13px; margin: 0 0 10px; color: #475467; }
-.canvas-wrap { position: relative; height: 260px; }
+.canvas-wrap { position: relative; height: 280px; }
 .empty {
   background: #f8fafc; border: 1px dashed var(--border);
   border-radius: 10px; padding: 24px; text-align: center;
@@ -334,7 +265,6 @@ input::placeholder { color: #a3acbb; }
 @media (max-width: 900px) {
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .charts { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .container { padding: 16px 12px 36px; }
@@ -348,7 +278,7 @@ input::placeholder { color: #a3acbb; }
   .stat-value { font-size: 17px; }
   .filters .field, .filters .field.grow { width: 100%; flex: none; }
   .filter-reset { margin-left: 0; width: 100%; }
-  .canvas-wrap { height: 230px; }
+  .canvas-wrap { height: 240px; }
 }
 
   </style>
@@ -365,7 +295,7 @@ input::placeholder { color: #a3acbb; }
     <div class="auth-card">
       <div class="logo" aria-hidden="true">P</div>
       <h1>Pul hisobi</h1>
-      <p class="subtitle">Ikki o‘rtadagi pul berish va olishlarni kuzating. Foyda, ziyon, qarzdorlik va hisobot — hammasi bir joyda.</p>
+      <p class="subtitle">Kirim va chiqimlaringizni kuzating. Foyda, ziyon va hisobot — hammasi bir joyda.</p>
 
       <form id="loginForm">
         <label class="field">
@@ -376,18 +306,12 @@ input::placeholder { color: #a3acbb; }
         <button id="loginBtn" type="submit" class="btn primary block">Kirish</button>
       </form>
 
-      <p class="hint">Ikki kishi bir xil parol bilan kiradi. Yozuvlar umumiy hisobda saqlanadi.</p>
+      <p class="hint">Yozuvlar bulutda saqlanadi va istalgan qurilmada ochiladi.</p>
     </div>
   </section>
 
   <!-- ===================== ASOVIY ILOVA ===================== -->
   <div id="appView" class="app hidden">
-    <div class="welcome-banner" role="status">
-      <span class="welcome-spark" aria-hidden="true">✨</span>
-      Xush kelibsiz, Ilhomjon!
-      <span class="welcome-spark" aria-hidden="true">✨</span>
-    </div>
-    <canvas id="fireworksCanvas" class="fireworks" aria-hidden="true"></canvas>
     <header class="topbar">
       <div class="brand">
         <div class="logo small" aria-hidden="true">P</div>
@@ -430,13 +354,6 @@ input::placeholder { color: #a3acbb; }
             </select>
           </label>
           <label class="field">
-            <span>Kim qo‘ydi</span>
-            <select id="author" required>
-              <option value="men">Men</option>
-              <option value="u">Qarimdosh</option>
-            </select>
-          </label>
-          <label class="field">
             <span>Kategoriya</span>
             <select id="category"></select>
           </label>
@@ -467,11 +384,6 @@ input::placeholder { color: #a3acbb; }
           <strong id="statNet" class="stat-value">0 so‘m</strong>
           <span id="statNetLabel" class="stat-foot">Foyda / ziyon</span>
         </div>
-        <div class="stat">
-          <span class="stat-label">O‘zaro hisob</span>
-          <strong id="statDebt" class="stat-value small-text">Hisob teng</strong>
-          <span id="statDebtNote" class="stat-foot">Kim kimga qarzdor</span>
-        </div>
       </section>
 
       <!-- Hisobot -->
@@ -483,17 +395,11 @@ input::placeholder { color: #a3acbb; }
           </div>
         </div>
 
-        <div id="chartsEmpty" class="empty hidden">Hisobot ko‘rsatish uchun yozuv qo‘shing.</div>
-        <div id="charts" class="charts">
-          <div class="chart-box">
-            <h3>Oylar bo‘yicha kirim / chiqim</h3>
-            <div class="canvas-wrap"><canvas id="monthlyChart"></canvas></div>
-          </div>
-          <div class="chart-box">
-            <h3>Chiqimlar kategoriyasi</h3>
-            <div class="canvas-wrap"><canvas id="categoryChart"></canvas></div>
-          </div>
+        <div id="profitChartBox" class="chart-box">
+          <h3>Foyda / zarar (oylar bo‘yicha)</h3>
+          <div class="canvas-wrap"><canvas id="profitChart"></canvas></div>
         </div>
+        <div id="profitEmpty" class="empty hidden">Diagramma uchun yozuv qo‘shing.</div>
 
         <h3 class="section-title">Oylik xulosa</h3>
         <div class="table-wrap">
@@ -554,7 +460,6 @@ input::placeholder { color: #a3acbb; }
             <thead>
               <tr>
                 <th>Sana</th>
-                <th>Kim</th>
                 <th>Harakat</th>
                 <th>Kategoriya</th>
                 <th>Izoh</th>
@@ -567,7 +472,35 @@ input::placeholder { color: #a3acbb; }
         </div>
       </section>
 
-      <p class="footer-note">Ma’lumotlar umumiy bulutda saqlanadi. Har ikki kishi bir xil ko‘rinishni ko‘radi.</p>
+      <!-- Parolni o‘zgartirish -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Parolni o‘zgartirish</h2>
+            <p class="muted">Yangi parol bulutda saqlanadi va barcha qurilmalarda amal qiladi.</p>
+          </div>
+        </div>
+        <form id="pwForm" class="form-grid">
+          <label class="field">
+            <span>Joriy parol</span>
+            <input id="currentPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <label class="field">
+            <span>Yangi parol</span>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="4" required />
+          </label>
+          <label class="field">
+            <span>Yangi parolni tasdiqlang</span>
+            <input id="confirmPassword" type="password" autocomplete="new-password" minlength="4" required />
+          </label>
+          <div class="form-actions span-2">
+            <button id="pwBtn" class="btn primary" type="submit">Parolni saqlash</button>
+          </div>
+          <p id="pwError" class="error span-2" role="alert"></p>
+        </form>
+      </section>
+
+      <p class="footer-note">Ma’lumotlar bulutda saqlanadi. Istalgan qurilmadan kirsangiz ham bir xil ko‘rinadi.</p>
     </main>
   </div>
 
@@ -605,11 +538,7 @@ input::placeholder { color: #a3acbb; }
 window.APP_CONFIG = {
   binUrl: 'https://jsonstorage.com/hlbFI1ITnROiuM',
   binKey: 'Nk-I0syS-sxAc-uvywyRSIwff_NaS9aG',
-  password: '199202',
-  names: {
-    men: 'Men',
-    u: 'Qarimdosh'
-  }
+  password: '199202'
 };
 
 </script>
@@ -623,7 +552,8 @@ window.APP_CONFIG = {
   var BIN_URL = String(cfg.binUrl || '').trim();
   var BIN_KEY = String(cfg.binKey || '').trim();
   var PASSWORD = String(cfg.password || '');
-  var NAMES = cfg.names || {};
+  var currentPassword = PASSWORD;
+  var cloudPassword = '';
   var CACHE_KEY = 'pul-hisobi-cache';
   var SESSION_KEY = 'pul-hisobi-auth';
 
@@ -634,11 +564,8 @@ window.APP_CONFIG = {
   var currentUser = null;
   var transactions = [];
   var editingId = null;
-  var monthlyChart = null;
-  var categoryChart = null;
+  var profitChart = null;
   var toastTimer = null;
-  var welcomeTimer = null;
-  var fx = { ctx: null, particles: [], raf: 0, timer: 0, lastBurst: 0, running: false };
   var filters = { from: '', to: '', kind: 'all', category: 'all', q: '' };
 
   /* ------------------ yordamchilar ------------------ */
@@ -667,11 +594,6 @@ window.APP_CONFIG = {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  function authorName(w) {
-    if (w === 'u') return NAMES.u || 'Qarimdosh';
-    return NAMES.men || 'Men';
-  }
-
   function toast(message, type) {
     var el = $('toast');
     el.textContent = message;
@@ -682,99 +604,6 @@ window.APP_CONFIG = {
 
   function setLoading(on) {
     $('loading').classList.toggle('hidden', !on);
-  }
-
-  /* Kirishdan keyin 5 soniya kutish banneri + salyud */
-  function sizeFireworks() {
-    var canvas = $('fireworksCanvas');
-    if (!canvas) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
-    fx.ctx = canvas.getContext('2d');
-    if (fx.ctx) fx.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function fireworkBurst(x, y) {
-    var colors = ['#ff3d81', '#ff8a00', '#ffe600', '#22c55e', '#06b6d4', '#7c3aed', '#ffffff'];
-    var base = colors[Math.floor(Math.random() * colors.length)];
-    for (var i = 0; i < 36; i++) {
-      var angle = Math.random() * Math.PI * 2;
-      var speed = 1 + Math.random() * 4;
-      fx.particles.push({
-        x: x, y: y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1,
-        life: 1,
-        decay: 0.012 + Math.random() * 0.012,
-        size: 1.5 + Math.random() * 2.5,
-        color: Math.random() < 0.25 ? colors[Math.floor(Math.random() * colors.length)] : base
-      });
-    }
-  }
-
-  function animateFireworks(time) {
-    if (!fx.running || !fx.ctx) return;
-    var ctx = fx.ctx;
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-    if (time - fx.lastBurst > 320) {
-      fx.lastBurst = time;
-      fireworkBurst(
-        60 + Math.random() * (window.innerWidth - 120),
-        40 + Math.random() * (window.innerHeight * 0.45)
-      );
-    }
-
-    fx.particles = fx.particles.filter(function (p) {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.06;
-      p.vx *= 0.99;
-      p.life -= p.decay;
-      if (p.life <= 0) return false;
-      ctx.globalAlpha = Math.max(p.life, 0);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-      return true;
-    });
-    ctx.globalAlpha = 1;
-    fx.raf = requestAnimationFrame(animateFireworks);
-  }
-
-  function startFireworks() {
-    if (!$('fireworksCanvas')) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    sizeFireworks();
-    fx.particles = [];
-    fx.running = true;
-    fx.lastBurst = 0;
-    fireworkBurst(window.innerWidth / 2, Math.min(140, window.innerHeight * 0.25));
-    fx.raf = requestAnimationFrame(animateFireworks);
-  }
-
-  function stopFireworks() {
-    fx.running = false;
-    if (fx.raf) cancelAnimationFrame(fx.raf);
-    fx.raf = 0;
-    fx.particles = [];
-    if (fx.ctx) fx.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  }
-
-  function showWelcome() {
-    var banner = document.querySelector('.welcome-banner');
-    if (!banner) return;
-    clearTimeout(welcomeTimer);
-    banner.classList.remove('welcome-done');
-    startFireworks();
-    welcomeTimer = setTimeout(function () {
-      banner.classList.add('welcome-done');
-      stopFireworks();
-    }, 5000);
   }
 
   /* Har bir yozuv umumiy hisob nuqtai nazaridan: berdi = −, oldi = + */
@@ -820,10 +649,12 @@ window.APP_CONFIG = {
   }
 
   function saveCloud(items) {
+    var payload = { app: 'pul-hisobi', items: items };
+    if (cloudPassword) payload.password = cloudPassword;
     return fetch(BIN_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-Bin-Key': BIN_KEY },
-      body: JSON.stringify({ app: 'pul-hisobi', items: items })
+      body: JSON.stringify(payload)
     }).then(function (r) {
       if (!r.ok) throw new Error('server: ' + r.status);
       return r.json();
@@ -837,8 +668,7 @@ window.APP_CONFIG = {
       a: Number(item.a) || 0,
       k: item.k === 'received' ? 'received' : 'given',
       c: String(item.c || 'boshqa'),
-      n: String(item.n || ''),
-      w: item.w === 'u' ? 'u' : 'men'
+      n: String(item.n || '')
     };
   }
 
@@ -871,12 +701,12 @@ window.APP_CONFIG = {
     $('txForm').addEventListener('submit', saveTx);
     $('cancelEditBtn').addEventListener('click', resetForm);
     $('resetFiltersBtn').addEventListener('click', resetFilters);
+    $('pwForm').addEventListener('submit', changePassword);
 
     ['filterFrom', 'filterTo', 'filterKind', 'filterCategory'].forEach(function (id) {
       $(id).addEventListener('change', readFilters);
     });
     $('filterSearch').addEventListener('input', readFilters);
-    window.addEventListener('resize', function () { if (fx.running) sizeFireworks(); });
 
     $('txBody').addEventListener('click', function (event) {
       var btn = event.target.closest('button[data-action]');
@@ -890,6 +720,7 @@ window.APP_CONFIG = {
     fillCategories();
     bindEvents();
     resetForm();
+    syncPassword();
 
     if (!configured()) {
       $('authError').textContent = 'Sozlamalar to‘liq emas: config.js ni tekshiring.';
@@ -912,7 +743,7 @@ window.APP_CONFIG = {
     setTimeout(function () {
       btn.disabled = false;
       btn.textContent = 'Kirish';
-      if ($('loginPassword').value === PASSWORD) {
+      if ($('loginPassword').value === currentPassword) {
         $('loginPassword').value = '';
         sessionStorage.setItem(SESSION_KEY, '1');
         enterApp();
@@ -924,14 +755,52 @@ window.APP_CONFIG = {
 
   function logout() {
     sessionStorage.removeItem(SESSION_KEY);
-    clearTimeout(welcomeTimer);
-    stopFireworks();
     currentUser = null;
     transactions = [];
-    destroyCharts();
     $('authView').classList.remove('hidden');
     $('appView').classList.add('hidden');
+    $('pwForm').reset();
+    $('pwError').textContent = '';
     resetForm();
+  }
+
+  function changePassword(event) {
+    event.preventDefault();
+    var errorEl = $('pwError');
+    errorEl.textContent = '';
+
+    var current = $('currentPassword').value;
+    var next = $('newPassword').value;
+    var confirm = $('confirmPassword').value;
+
+    if (current !== currentPassword) {
+      errorEl.textContent = 'Joriy parol noto‘g‘ri.';
+      return;
+    }
+    if (next.length < 4) {
+      errorEl.textContent = 'Yangi parol kamida 4 belgidan iborat bo‘lishi kerak.';
+      return;
+    }
+    if (next !== confirm) {
+      errorEl.textContent = 'Yangi parollar mos kelmadi.';
+      return;
+    }
+
+    var btn = $('pwBtn');
+    btn.disabled = true;
+    var previousCloud = cloudPassword;
+    var previousCurrent = currentPassword;
+    cloudPassword = next;
+    currentPassword = next;
+
+    return saveCloud(transactions).then(function () {
+      $('pwForm').reset();
+      toast('Parol o‘zgartirildi.', 'success');
+    }).catch(function (error) {
+      cloudPassword = previousCloud;
+      currentPassword = previousCurrent;
+      errorEl.textContent = 'Saqlashda xatolik: ' + error.message;
+    }).then(function () { btn.disabled = false; });
   }
 
   function enterApp() {
@@ -939,17 +808,29 @@ window.APP_CONFIG = {
     $('authView').classList.add('hidden');
     $('appView').classList.remove('hidden');
     $('userChip').textContent = 'Umumiy hisob';
-    showWelcome();
     resetForm();
     loadData();
   }
 
   /* ------------------ ma'lumotlar ------------------ */
 
+  function syncPassword() {
+    return loadCloud().then(function (data) {
+      if (data && data.password) {
+        cloudPassword = String(data.password);
+        currentPassword = cloudPassword;
+      }
+    }).catch(function () {});
+  }
+
   function loadData() {
     setLoading(true);
     return loadCloud().then(function (data) {
       transactions = (data && Array.isArray(data.items) ? data.items : []).map(normalize);
+      if (data && data.password) {
+        cloudPassword = String(data.password);
+        currentPassword = cloudPassword;
+      }
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(transactions)); } catch (e) {}
       render();
     }).catch(function (error) {
@@ -978,8 +859,7 @@ window.APP_CONFIG = {
       a: Math.round(amount * 100) / 100,
       k: $('kind').value,
       c: $('category').value,
-      n: $('note').value.trim(),
-      w: $('author').value
+      n: $('note').value.trim()
     };
 
     var next = transactions.slice();
@@ -1021,7 +901,6 @@ window.APP_CONFIG = {
     $('amount').value = tx.a;
     $('txDate').value = tx.d;
     $('kind').value = tx.k;
-    $('author').value = tx.w;
     $('category').value = tx.c;
     $('note').value = tx.n || '';
     $('formTitle').textContent = 'Yozuvni tahrirlash';
@@ -1035,7 +914,6 @@ window.APP_CONFIG = {
     $('txForm').reset();
     $('txDate').value = today();
     $('kind').value = 'given';
-    $('author').value = 'men';
     $('category').value = 'boshqa';
     $('formTitle').textContent = 'Yangi yozuv qo‘shish';
     $('submitBtn').textContent = 'Qo‘shish';
@@ -1072,7 +950,7 @@ window.APP_CONFIG = {
       if (filters.category !== 'all' && tx.c !== filters.category) return false;
       if (filters.from && tx.d < filters.from) return false;
       if (filters.to && tx.d > filters.to) return false;
-      if (filters.q && String(tx.n + ' ' + tx.c + ' ' + authorName(tx.w)).toLowerCase().indexOf(filters.q) === -1) return false;
+      if (filters.q && String(tx.n + ' ' + tx.c).toLowerCase().indexOf(filters.q) === -1) return false;
       return true;
     });
   }
@@ -1101,17 +979,6 @@ window.APP_CONFIG = {
     netEl.textContent = (positive ? '+' : negative ? '−' : '') + money(t.net) + ' so‘m';
     netEl.className = 'stat-value' + (positive ? ' pos' : negative ? ' neg' : '');
     $('statNetLabel').textContent = positive ? 'Foyda' : negative ? 'Ziyon' : 'Teng';
-
-    if (!positive && !negative) {
-      $('statDebt').textContent = 'Hisob teng';
-      $('statDebtNote').textContent = 'Kim kimga qarzdor emas';
-    } else if (positive) {
-      $('statDebt').textContent = 'Siz qarzdor';
-      $('statDebtNote').textContent = 'Qarimdoshingizga ' + money(t.net) + ' so‘m to‘lashingiz kerak';
-    } else {
-      $('statDebt').textContent = 'U sizga qarzdor';
-      $('statDebtNote').textContent = 'Qarimdoshingiz sizga ' + money(t.net) + ' so‘m to‘lashi kerak';
-    }
   }
 
   function renderTable(rows) {
@@ -1122,7 +989,7 @@ window.APP_CONFIG = {
     if (!rows.length) {
       var emptyRow = document.createElement('tr');
       var emptyCell = cell('Bu filtr bo‘yicha yozuv yo‘q.', 'empty-cell');
-      emptyCell.colSpan = 7;
+      emptyCell.colSpan = 6;
       emptyRow.appendChild(emptyCell);
       tbody.appendChild(emptyRow);
       return;
@@ -1132,7 +999,6 @@ window.APP_CONFIG = {
       var value = signed(tx);
       var tr = document.createElement('tr');
       tr.appendChild(cell(fmtDate(tx.d)));
-      tr.appendChild(cell(authorName(tx.w)));
       tr.appendChild(cell(tx.k === 'given' ? 'Berdi' : 'Oldi'));
       tr.appendChild(cell(cap(tx.c)));
       tr.appendChild(cell(tx.n || '—', 'note-cell'));
@@ -1187,9 +1053,57 @@ window.APP_CONFIG = {
     });
   }
 
-  function destroyCharts() {
-    if (monthlyChart) { monthlyChart.destroy(); monthlyChart = null; }
-    if (categoryChart) { categoryChart.destroy(); categoryChart = null; }
+  function renderProfitChart(summary) {
+    var box = $('profitChartBox');
+    var emptyEl = $('profitEmpty');
+    var hasData = summary.length > 0 && typeof window.Chart === 'function';
+
+    if (profitChart) { profitChart.destroy(); profitChart = null; }
+    box.classList.toggle('hidden', !hasData);
+    emptyEl.classList.toggle('hidden', hasData);
+    emptyEl.textContent = summary.length
+      ? 'Diagramma yuklanmadi.'
+      : 'Diagramma uchun yozuv qo‘shing.';
+    if (!hasData) return;
+
+    var values = summary.map(function (item) {
+      return Math.round((item.incoming - item.outgoing) * 100) / 100;
+    });
+
+    profitChart = new window.Chart($('profitChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: summary.map(function (item) { return fmtMonth(item.key); }),
+        datasets: [{
+          label: 'Sof natija',
+          data: values,
+          backgroundColor: values.map(function (value) {
+            return value >= 0 ? '#16a34a' : '#ef4444';
+          }),
+          borderRadius: 6,
+          maxBarThickness: 34
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                var value = ctx.parsed.y;
+                return (value >= 0 ? 'Foyda: +' : 'Zarar: −') + nf.format(Math.abs(value)) + ' so‘m';
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { ticks: { callback: function (value) { return nf.format(value); } } }
+        }
+      }
+    });
   }
 
   function renderReports(rows) {
@@ -1199,78 +1113,7 @@ window.APP_CONFIG = {
 
     var summary = monthlySummary(rows);
     renderSummaryTable(summary);
-    destroyCharts();
-
-    var empty = rows.length === 0;
-    $('chartsEmpty').classList.toggle('hidden', !empty);
-    $('charts').classList.toggle('hidden', empty);
-    if (empty || typeof window.Chart !== 'function') return;
-
-    monthlyChart = new window.Chart($('monthlyChart').getContext('2d'), {
-      type: 'bar',
-      data: {
-        labels: summary.map(function (m) { return fmtMonth(m.key); }),
-        datasets: [
-          {
-            label: 'Oldim',
-            data: summary.map(function (m) { return Math.round(m.incoming * 100) / 100; }),
-            backgroundColor: '#16a34a',
-            borderRadius: 6,
-            maxBarThickness: 26
-          },
-          {
-            label: 'Berdi',
-            data: summary.map(function (m) { return Math.round(m.outgoing * 100) / 100; }),
-            backgroundColor: '#ef4444',
-            borderRadius: 6,
-            maxBarThickness: 26
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 12 } },
-          tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ': ' + nf.format(ctx.parsed.y) + ' so‘m'; } } }
-        },
-        scales: {
-          x: { grid: { display: false } },
-          y: { beginAtZero: true, ticks: { callback: function (value) { return nf.format(value); } } }
-        }
-      }
-    });
-
-    var byCategory = new Map();
-    rows.forEach(function (tx) {
-      var value = signed(tx);
-      if (value < 0) byCategory.set(tx.c, (byCategory.get(tx.c) || 0) + (-value));
-    });
-    var entries = Array.from(byCategory.entries()).sort(function (a, b) { return b[1] - a[1]; });
-    if (!entries.length) entries = [['Chiqim yo‘q', 1]];
-
-    categoryChart = new window.Chart($('categoryChart').getContext('2d'), {
-      type: 'doughnut',
-      data: {
-        labels: entries.map(function (entry) { return cap(entry[0]); }),
-        datasets: [{
-          data: entries.map(function (entry) { return Math.round(entry[1] * 100) / 100; }),
-          backgroundColor: entries.length === 1 && entries[0][0] === 'Chiqim yo‘q'
-            ? ['#e2e8f0']
-            : ['#2563eb', '#7c3aed', '#f59e0b', '#10b981', '#ef4444', '#64748b'],
-          borderWidth: 0
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '62%',
-        plugins: {
-          legend: { position: 'bottom', labels: { boxWidth: 12 } },
-          tooltip: { callbacks: { label: function (ctx) { return ctx.label + ': ' + nf.format(ctx.parsed) + ' so‘m'; } } }
-        }
-      }
-    });
+    renderProfitChart(summary);
   }
 
   function render() {

@@ -1,7 +1,7 @@
 # Pul hisobi (oddiy versiya)
 
-Ikki kishi o‘rtasidagi pul berish/olish hisobi. **Berdi / oldi**, **foyda-zion**,
-**kim kimga qarzdor** va **oylik hisobot** (jadval + grafik) ko‘rsatadi.
+Kirim-chiqim hisobi. **Berdi / oldi**, **foyda-ziyon** diagrammasi va **oylik xulosa**
+jadvali ko‘rsatadi.
 
 Texnologiya: HTML + CSS + JavaScript. Ma’lumotlar umumiy bulutda saqlanadi
 (`jsonstorage.com`), Supabase yoki API kaliti kerak emas.
@@ -10,7 +10,7 @@ Texnologiya: HTML + CSS + JavaScript. Ma’lumotlar umumiy bulutda saqlanadi
 
 **https://htmlpreview.github.io/?https://github.com/baxtiyorjon2012/pul-hisobi/blob/6f2e58b/dist/index.html**
 
-Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS, Chart.js va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havola muayyan commitga (`6f2e58b`) bog‘langan, shuning uchun o‘zgarmaydi. Uni istalgan kishiga yuborish mumkin; parol `199202`.
+Bu havola butun saytni bitta `dist/index.html` fayli sifatida ko‘rsatadi: CSS va barcha skriptlar ichiga joylangan. Shuning uchun tashqi fayl yoki CDN bloklanishi ishga xalaqit bermaydi. Havola muayyan commitga (`6f2e58b`) bog‘langan, shuning uchun o‘zgarmaydi. Uni istalgan kishiga yuborish mumkin; parol `199202`.
 
 Agar o‘zingizning doimiy domeningizga joylashtirmoqchi bo‘lsangiz, `dist/index.html` faylini Netlify’ga yangi deploy sifatida yuklang (yoki mavjud `hisobkitobuchun` saytiga qayta yuklang).
 
@@ -18,7 +18,7 @@ Agar o‘zingizning doimiy domeningizga joylashtirmoqchi bo‘lsangiz, `dist/ind
 
 1. Havolani oching yoki `dist/index.html` ni istalgan statik hostingga yuklang.
 2. Saytga **bir xil parol** (`199202`) bilan kiring.
-3. Yozuv qo‘shganda **“Kim qo‘ydi”** maydonida o‘zingizni yoki qarimdoshni tanlang.
+3. Yozuv qo‘shganda summa, sana, tur va kategoriyani tanlang.
 
 Manba fayllarni o‘zgartirgandan keyin bitta faylli versiyani qayta yig‘ish uchun:
 
@@ -26,11 +26,17 @@ Manba fayllarni o‘zgartirgandan keyin bitta faylli versiyani qayta yig‘ish u
 .\build.ps1
 ```
 
+## Parolni o‘zgartirish
+
+Sayt ichidagi **«Parolni o‘zgartirish»** bo‘limida joriy parolni kiritib, yangisini
+o‘rnatasiz. Yangi parol bulutdagi omborga yoziladi va barcha qurilmalarda amal qiladi.
+
 ## Ma’lumotlar qayerda?
 
-`config.js` dagi `binUrl` — umumiy ombor manzili. Har bir o‘zgartirish shu omborga
-yoziladi, ikki kishi ham bir xil ma’lumotni ko‘radi. `binKey` faqat yozish uchun
-ishlatiladi; uni o‘zgartirmang.
+`config.js` dagi `binUrl` — ombor manzili. Har bir o‘zgartirish shu omborga
+yoziladi va istalgan qurilmada bir xil ko‘rinadi. `binKey` faqat yozish uchun
+ishlatiladi; uni o‘zgartirmang. Parol o‘zgartirilganda u ham shu omborga yoziladi,
+shuning uchun ombor manzilini bilgan kishi uni o‘qiy oladi.
 
 > ⚠️ Bu oddiy versiya: parol va ombor kaliti sahifa kodida ko‘rinadi.
 > Maxfiy ma’lumotlar uchun mo‘ljallanmagan.
@@ -39,8 +45,8 @@ ishlatiladi; uni o‘zgartirmang.
 
 - Umumiy hisob nuqtai nazaridan: **berdi = −**, **oldi = +**.
 - **Sof natija = olingan − berilgan**
-  - musbat → **foyda**, siz qarimdoshingizga shu summani qaytarishingiz kerak;
-  - manfiy → **ziyon**, qarimdosh sizga shu summani to‘lashi kerak.
+  - musbat → **foyda**;
+  - manfiy → **ziyon**.
 - Sana, tur, kategoriya va qidiruv filtrlari jadvalga ham, hisobotga ham ta’sir qiladi.
 
 ## Fayllar

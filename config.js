@@ -8,9 +8,5 @@
 window.APP_CONFIG = {
   binUrl: 'https://jsonstorage.com/hlbFI1ITnROiuM',
   binKey: 'Nk-I0syS-sxAc-uvywyRSIwff_NaS9aG',
-  password: '199202',
-  names: {
-    men: 'Men',
-    u: 'Qarimdosh'
-  }
+  password: '199202'
 };

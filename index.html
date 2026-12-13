@@ -19,7 +19,7 @@
     <div class="auth-card">
       <div class="logo" aria-hidden="true">P</div>
       <h1>Pul hisobi</h1>
-      <p class="subtitle">Ikki o‘rtadagi pul berish va olishlarni kuzating. Foyda, ziyon, qarzdorlik va hisobot — hammasi bir joyda.</p>
+      <p class="subtitle">Kirim va chiqimlaringizni kuzating. Foyda, ziyon va hisobot — hammasi bir joyda.</p>
 
       <form id="loginForm">
         <label class="field">
@@ -30,18 +30,12 @@
         <button id="loginBtn" type="submit" class="btn primary block">Kirish</button>
       </form>
 
-      <p class="hint">Ikki kishi bir xil parol bilan kiradi. Yozuvlar umumiy hisobda saqlanadi.</p>
+      <p class="hint">Yozuvlar bulutda saqlanadi va istalgan qurilmada ochiladi.</p>
     </div>
   </section>
 
   <!-- ===================== ASOVIY ILOVA ===================== -->
   <div id="appView" class="app hidden">
-    <div class="welcome-banner" role="status">
-      <span class="welcome-spark" aria-hidden="true">✨</span>
-      Xush kelibsiz, Ilhomjon!
-      <span class="welcome-spark" aria-hidden="true">✨</span>
-    </div>
-    <canvas id="fireworksCanvas" class="fireworks" aria-hidden="true"></canvas>
     <header class="topbar">
       <div class="brand">
         <div class="logo small" aria-hidden="true">P</div>
@@ -84,13 +78,6 @@
             </select>
           </label>
           <label class="field">
-            <span>Kim qo‘ydi</span>
-            <select id="author" required>
-              <option value="men">Men</option>
-              <option value="u">Qarimdosh</option>
-            </select>
-          </label>
-          <label class="field">
             <span>Kategoriya</span>
             <select id="category"></select>
           </label>
@@ -121,11 +108,6 @@
           <strong id="statNet" class="stat-value">0 so‘m</strong>
           <span id="statNetLabel" class="stat-foot">Foyda / ziyon</span>
         </div>
-        <div class="stat">
-          <span class="stat-label">O‘zaro hisob</span>
-          <strong id="statDebt" class="stat-value small-text">Hisob teng</strong>
-          <span id="statDebtNote" class="stat-foot">Kim kimga qarzdor</span>
-        </div>
       </section>
 
       <!-- Hisobot -->
@@ -137,17 +119,11 @@
           </div>
         </div>
 
-        <div id="chartsEmpty" class="empty hidden">Hisobot ko‘rsatish uchun yozuv qo‘shing.</div>
-        <div id="charts" class="charts">
-          <div class="chart-box">
-            <h3>Oylar bo‘yicha kirim / chiqim</h3>
-            <div class="canvas-wrap"><canvas id="monthlyChart"></canvas></div>
-          </div>
-          <div class="chart-box">
-            <h3>Chiqimlar kategoriyasi</h3>
-            <div class="canvas-wrap"><canvas id="categoryChart"></canvas></div>
-          </div>
+        <div id="profitChartBox" class="chart-box">
+          <h3>Foyda / zarar (oylar bo‘yicha)</h3>
+          <div class="canvas-wrap"><canvas id="profitChart"></canvas></div>
         </div>
+        <div id="profitEmpty" class="empty hidden">Diagramma uchun yozuv qo‘shing.</div>
 
         <h3 class="section-title">Oylik xulosa</h3>
         <div class="table-wrap">
@@ -208,7 +184,6 @@
             <thead>
               <tr>
                 <th>Sana</th>
-                <th>Kim</th>
                 <th>Harakat</th>
                 <th>Kategoriya</th>
                 <th>Izoh</th>
@@ -221,7 +196,35 @@
         </div>
       </section>
 
-      <p class="footer-note">Ma’lumotlar umumiy bulutda saqlanadi. Har ikki kishi bir xil ko‘rinishni ko‘radi.</p>
+      <!-- Parolni o‘zgartirish -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Parolni o‘zgartirish</h2>
+            <p class="muted">Yangi parol bulutda saqlanadi va barcha qurilmalarda amal qiladi.</p>
+          </div>
+        </div>
+        <form id="pwForm" class="form-grid">
+          <label class="field">
+            <span>Joriy parol</span>
+            <input id="currentPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <label class="field">
+            <span>Yangi parol</span>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="4" required />
+          </label>
+          <label class="field">
+            <span>Yangi parolni tasdiqlang</span>
+            <input id="confirmPassword" type="password" autocomplete="new-password" minlength="4" required />
+          </label>
+          <div class="form-actions span-2">
+            <button id="pwBtn" class="btn primary" type="submit">Parolni saqlash</button>
+          </div>
+          <p id="pwError" class="error span-2" role="alert"></p>
+        </form>
+      </section>
+
+      <p class="footer-note">Ma’lumotlar bulutda saqlanadi. Istalgan qurilmadan kirsangiz ham bir xil ko‘rinadi.</p>
     </main>
   </div>
 
